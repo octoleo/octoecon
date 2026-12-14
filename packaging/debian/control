@@ -1,0 +1,12 @@
+Package: octoecon
+Architecture: all
+Section: utils
+Priority: optional
+Maintainer: Llewellyn van der Merwe <llewellyn@vdm.io>
+Depends: python3 (>= 3.12), systemd (>= 252), dbus-user-session, init-system-helpers (>= 1.66)
+Recommends: bash-completion, man-db, libpam-systemd
+Homepage: https://github.com/octoleo/octoecon
+Description: Local Ecowitt weather readings for Conky and JSON consumers
+ OctoECon reads measurements over HTTP from a GW3000 weather gateway
+ on your local network. It writes a JSON snapshot and plain text for
+ Conky. Run it in a terminal or as a systemd user service.
