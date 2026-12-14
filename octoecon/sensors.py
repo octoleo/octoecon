@@ -72,3 +72,15 @@ def discover(payload: dict) -> dict[str, list[dict]]:
                 continue
             groups.setdefault(group, []).append(record)
     return groups
+
+
+def has_reading(groups: dict) -> bool:
+    """A channel number, timestamp or battery code alone is not an observation."""
+    for group, rows in groups.items():
+        # Indoor weather is already checked in the normalized fields.
+        fields = {"CO2", "CO2_24H"} if group == "wh25" else _FIELDS.get(group, set())
+        measurements = fields - {"date", "timestamp"}
+        for row in rows:
+            if any(row.get(key) is not None for key in measurements):
+                return True
+    return False

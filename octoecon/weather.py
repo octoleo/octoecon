@@ -25,8 +25,10 @@ def _unit(text):
 
 def _read(row, factors, *, maximum=None):
     """Return None for missing, contradictory or unsupported measurements."""
-    match = re.fullmatch(r"\s*([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))\s*(.*?)\s*",
-                         str(row.get("val")))
+    raw = row.get("val")
+    if type(raw) not in (str, int, float) or len(str(raw)) > 64:
+        return None
+    match = re.fullmatch(r"([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))\s*(.*)", str(raw).strip())
     if not match:
         return None
     inline, separate = _unit(match[2]), _unit(row.get("unit") or "")
