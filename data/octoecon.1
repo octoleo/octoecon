@@ -1,0 +1,138 @@
+.TH OCTOECON 1 "December 2026" "OctoECon" "User Commands"
+.SH NAME
+octoecon \- monitor an Ecowitt GW3000 for JSON and Conky consumers
+.SH SYNOPSIS
+.B octoecon configure
+.RI [ options ]
+.br
+.B octoecon run
+.RB [ \-\-once ]
+.RI [ options ]
+.br
+.B octoecon
+.RB { start " | " stop " | " restart " | " status }
+.br
+.B octoecon
+.RB { enable " | " disable }
+.RB [ \-\-now ]
+.br
+.B octoecon logs
+.RB [ \-f " | " \-\-follow ]
+.br
+.B octoecon
+.RB [ \-h " | " \-\-help " | " \-\-version ]
+.SH DESCRIPTION
+OctoECon polls the local gateway's
+.I /get_livedata_info
+endpoint over HTTP and saves the weather for other applications.
+It needs no cloud account and leaves the gateway settings unchanged.
+Use a trusted local network.
+Run the commands as the desktop user who will read the files.
+.SH COMMANDS
+.TP
+.B configure
+Save per-user settings. The first configuration prompts for a gateway
+if the host was omitted. Later changes retain options you did not specify.
+Restart an active service to apply changes.
+.TP
+.B run
+Monitor continuously in the foreground until interrupted.
+Options override the saved settings for this invocation only.
+Add
+.B \-\-once
+to poll once and exit.
+.TP
+.BR start ", " stop ", " restart
+Control the current user's systemd service.
+.TP
+.B status
+Show the service state and last poll result.
+Check the age of the last successful poll against the freshness limit,
+even when the service has stopped. This command does not contact the gateway.
+.TP
+.BR enable ", " disable
+Enable or disable the user service at login. Add
+.B \-\-now
+to start or stop it immediately.
+.TP
+.B logs
+Read the user service journal. Use
+.B \-f
+or
+.B \-\-follow
+to keep showing new entries.
+.SH CONFIGURE AND RUN OPTIONS
+.TP
+.BI \-\-host " HOST"
+Gateway LAN IP address or hostname, without a URL scheme, port or path.
+.TP
+.BI \-\-port " PORT"
+HTTP port, from 1 to 65535. The default is 80.
+.TP
+.BI \-\-interval " SECONDS"
+Poll interval in whole seconds. The default is 10.
+.TP
+.BI \-\-timeout " SECONDS"
+HTTP timeout in whole seconds. The default is 5.
+.TP
+.BI \-\-stale\-after " SECONDS"
+Age at which the last successful poll becomes stale.
+The default is three polling intervals. Use a positive integer.
+A successful poll confirms receipt from the gateway. It does not
+establish the time of the last radio transmission from each sensor.
+.TP
+.BR \-\-raw ", " \-\-no\-raw
+Enable or disable raw gateway diagnostics. Disabled by default.
+Review the diagnostics for local identifiers before sharing.
+.SH FILES
+.TP
+.I ~/.config/octoecon/config.json
+Saved settings under
+.BR XDG_CONFIG_HOME .
+.TP
+.I ~/.cache/octoecon/
+Per-user output directory under
+.BR XDG_CACHE_HOME .
+Contains the weather snapshot
+.RB ( status.json ),
+the Conky output
+.RB ( conky.txt )
+and optional diagnostics
+.RB ( raw.json ).
+.SH EXAMPLES
+Save a gateway, check one reading and start monitoring on login.
+.PP
+.nf
+octoecon configure \-\-host 192.168.1.42
+octoecon run \-\-once
+octoecon status
+octoecon enable \-\-now
+.fi
+.PP
+Change the interval, restart the service and inspect its log.
+.PP
+.nf
+octoecon configure \-\-interval 15
+octoecon restart
+octoecon logs \-\-follow
+.fi
+.SH EXIT STATUS
+.B run \-\-once
+returns 0 after a successful poll and 1 on a failed poll.
+.B status
+returns 0 for a connected, fresh snapshot and 1 for stale, disconnected,
+missing or unreadable data. Invalid options or configuration return 2.
+Service commands and logs pass through the exit status of
+.B systemctl
+or
+.BR journalctl .
+.SH REMOVAL
+Run
+.B octoecon disable \-\-now
+in each account that enabled monitoring before using
+.BR "sudo apt remove octoecon" .
+Personal settings and cached data remain in the user's home directory.
+.SH SEE ALSO
+.BR conky (1),
+.BR journalctl (1),
+.BR systemctl (1)
