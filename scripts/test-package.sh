@@ -51,6 +51,9 @@ as_user bash -ec 'source /usr/share/bash-completion/completions/octoecon; comple
 loginctl enable-linger "$user"
 systemctl start "user@$uid.service"
 for ((i=0; i<50; i++)); do ctl show-environment >/dev/null 2>&1 && break; sleep 0.2; done
+# The runner exports its own XDG directories to systemd. Use the test account for both clients.
+ctl set-environment HOME="$home" XDG_RUNTIME_DIR="/run/user/$uid" XDG_CONFIG_HOME="$home/.config" \
+    XDG_CACHE_HOME="$home/.cache" XDG_STATE_HOME="$home/.local/state" DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus"
 unit=octoecon.service
 [[ $(realpath "$(ctl show -p FragmentPath --value "$unit")") == "/usr/lib/systemd/user/$unit" ]]
 [[ $(ctl is-enabled "$unit" || :) == disabled && $(ctl is-active "$unit" || :) == inactive ]]
