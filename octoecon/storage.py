@@ -10,14 +10,15 @@ from tempfile import NamedTemporaryFile
 def atomic_write(path: Path, text: str) -> None:
     """Publish one complete file at a time, even on a busy Conky refresh."""
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
-                            prefix=f".{path.name}.", delete=False) as temporary:
-        try:
+    temporary = NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                  prefix=f".{path.name}.", delete=False)
+    try:
+        with temporary:
             temporary.write(text)
-            temporary.close()
-            os.replace(temporary.name, path)
-        finally:
-            Path(temporary.name).unlink(missing_ok=True)
+        os.replace(temporary.name, path)
+    except BaseException:
+        Path(temporary.name).unlink(missing_ok=True)
+        raise
 
 
 @contextmanager

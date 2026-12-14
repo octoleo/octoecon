@@ -25,6 +25,10 @@ def cache_dir() -> Path:
     return _xdg("XDG_CACHE_HOME", ".cache")
 
 
+def local_address(address) -> bool:
+    return not (address.is_global or address.is_multicast or address.is_unspecified)
+
+
 def _valid_host(host: str) -> bool:
     if not isinstance(host, str) or not host or "%" in host:
         return False
@@ -39,7 +43,7 @@ def _valid_host(host: str) -> bool:
             and all(re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?", label)
                     for label in name.split("."))
         )
-    return not (address.is_global or address.is_multicast or address.is_unspecified)
+    return local_address(address)
 
 
 @dataclass(frozen=True)

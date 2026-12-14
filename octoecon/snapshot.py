@@ -5,7 +5,7 @@ import json
 
 from .config import Config
 from .gateway import PollError
-from .sensors import discover
+from .sensors import discover, has_reading
 from .storage import atomic_write
 from .weather import decode
 
@@ -32,10 +32,11 @@ def conky(snapshot: dict) -> str:
         f"last_success_utc={_text(status['last_success_utc'])}",
         f"consecutive_failures={status['consecutive_failures']}",
     ]
+    current = status["connected"] and not status["stale"]
     for group, fields in snapshot["dashboard"].items():
         for name, value in fields.items():
             key = name if name == "uv_index" else f"{group}_{name}"
-            lines.append(f"{key}={'' if status['stale'] else _text(value)}")
+            lines.append(f"{key}={_text(value) if current else ''}")
     return "\n".join(lines) + "\n"
 
 
@@ -56,9 +57,9 @@ class Snapshot:
     def accept(self, payload: dict, now: datetime):
         dashboard = decode(payload)
         sensors = discover(payload)
-        if not any(v is not None for fields in dashboard.values() for v in fields.values()):
-            if not any(k not in ("common_list", "rain", "piezoRain", "wh25") for k in sensors):
-                raise PollError("no usable readings in gateway response")
+        has_weather = any(v is not None for fields in dashboard.values() for v in fields.values())
+        if not has_weather and not has_reading(sensors):
+            raise PollError("no usable readings in gateway response")
         self.dashboard = dashboard
         self.sensors = sensors
         model = payload.get("model")

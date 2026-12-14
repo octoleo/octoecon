@@ -65,10 +65,13 @@ class MonitorTests(unittest.TestCase):
         self.assertFalse(raw.exists())
         self.once("--raw")
         self.assertEqual(json.loads(raw.read_text()), json.loads(self.gateway.reply[1]))
-        self.assertEqual(self.gateway.paths, ["/get_livedata_info"] * 2)
+        self.once("--no-raw", "--host", "localhost")
+        self.assertFalse(raw.exists())
+        self.assertEqual(self.gateway.paths, ["/get_livedata_info"] * 3)
 
     def test_bad_gateway_replies_never_create_a_measurement(self):
-        for reply in ((200, b"<html>login</html>"), (200, b"{}"), (503, b"offline")):
+        for reply in ((200, b"<html>login</html>"), (200, b"{}"), (503, b"offline"),
+                      (200, b'{"common_list":[],"val":NaN}'), (302, b"moved")):
             with self.subTest(reply=reply):
                 self.gateway.reply = reply
                 data = self.once(expected=1)
