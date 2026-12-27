@@ -19,9 +19,21 @@ bash scripts/build-deb.sh
 sudo apt install "./dist/octoecon_$(cat VERSION)_all.deb"
 ```
 
-After publication, machines configured for the signed
-[OctoLeo APT feed](https://get.vastdevelopmentmethod.com/assets/install.html?owner=octoleo)
-can use `sudo apt update` and `sudo apt install octoecon`.
+For updates through the signed
+[OctoLeo APT feed](https://get.vastdevelopmentmethod.com/assets/install.html?owner=octoleo),
+configure it once per machine. From a trusted checkout,
+`sudo bash scripts/configure-vdm-apt.sh` verifies the signing key and sets
+the native architecture automatically.
+
+Even for a package marked `all`, use the native architecture shown by
+`dpkg --print-architecture`. On amd64, check the OctoLeo entry in
+`/etc/apt/sources.list.d/` to avoid requests for the `i386` index.
+Keep the existing suite and keyring and use only one source.
+
+- In the website’s `.sources` block, add `Architectures: amd64` above `Signed-By:` if missing.
+- In `gitea.list`, put `arch=amd64` before `signed-by=` inside the brackets on the OctoLeo line.
+
+Then run `sudo apt update && sudo apt install octoecon`.
 
 Run the following commands as your normal desktop user. Enter the gateway's
 LAN address when prompted. A single poll gives you both files to inspect
